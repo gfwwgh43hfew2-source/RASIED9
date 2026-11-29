@@ -33,6 +33,14 @@ from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOG_FILE = os.path.join(HERE, "bridge.log")
+# عند التشغيل بدون نافذة (pythonw) لا توجد شاشة إخراج — نوجّه الأخطاء لملف السجل
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w", encoding="utf-8")
+if sys.stderr is None:
+    sys.stderr = open(LOG_FILE, "a", encoding="utf-8", buffering=1)
+
 try:
     import requests
     from requests.auth import HTTPDigestAuth
@@ -70,7 +78,22 @@ cloud = None              # يُنشأ في main()
 
 def log(msg: str) -> None:
     ts = datetime.now().strftime("%H:%M:%S")
-    print(f"[{ts}] {msg}", flush=True)
+    line = f"[{ts}] {msg}"
+    try:
+        print(line, flush=True)
+    except Exception:
+        pass
+    try:
+        # تدوير بسيط: عند تجاوز 2MB يُحفظ القديم باسم bridge.log.old
+        if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > 2 * 1024 * 1024:
+            old = LOG_FILE + ".old"
+            if os.path.exists(old):
+                os.remove(old)
+            os.replace(LOG_FILE, old)
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(f"{datetime.now().strftime('%Y-%m-%d')} {line}\n")
+    except Exception:
+        pass
 
 
 class DeviceAuthError(Exception):
@@ -477,10 +500,15 @@ def main():
     else:
         log("الرفع المباشر للنظام: غير مفعّل — السبب: " + cloud.msg)
 
+    try:
+        server = HTTPServer((HTTP_HOST, HTTP_PORT), Handler)
+    except OSError as e:
+        log(f"المنفذ {HTTP_PORT} مشغول — يبدو أن الجسر يعمل بالفعل. إنهاء هذه النسخة. ({e})")
+        sys.exit(3)
+
     t = threading.Thread(target=poll_loop, daemon=True)
     t.start()
 
-    server = HTTPServer((HTTP_HOST, HTTP_PORT), Handler)
     log(f"الخادم يعمل — افتح النظام وسيظهر «متصل بالبصمة»")
     try:
         server.serve_forever()
