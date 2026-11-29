@@ -184,13 +184,19 @@ class CloudSync:
         return out
 
     def _emp_by_fp(self, fp):
+        def norm(x):
+            # يتجاهل الأصفار في أول الرقم: 00000001 == 1
+            x = str(x or "").strip()
+            return x.lstrip("0") or ("0" if x else "")
         fp = str(fp or "").strip()
         if not fp:
             return None
+        nfp = norm(fp)
         def find(rows):
             for r in rows:
                 d = r.get("data") or {}
-                if str(d.get("fp_id") or d.get("fingerprint_id") or d.get("code") or "").strip() == fp or str(r["id"]) == fp:
+                v = d.get("fp_id") or d.get("fingerprint_id") or d.get("code") or ""
+                if (norm(v) == nfp and nfp) or str(r["id"]) == fp:
                     return r
             return None
         r = find(self._employees())
