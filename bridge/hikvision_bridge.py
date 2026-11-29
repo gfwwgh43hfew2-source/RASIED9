@@ -446,6 +446,7 @@ class Handler(BaseHTTPRequestHandler):
                 "pending": len(dirty),
                 "unmatched": sorted(cloud.unmatched.keys()) if cloud else [],
                 "poll_seconds": POLL_SECONDS,
+                "bridge_version": 3,
             }
             return self._json(200, body)
 

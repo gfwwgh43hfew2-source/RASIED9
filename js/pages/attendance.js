@@ -72,6 +72,14 @@
     try {
       var st = await fetch(BRIDGE_URL + "/status", { signal: AbortSignal.timeout(2500) }).then(function (r) { return r.json(); });
       setBridgeStatus(!!st.ok, (st.device && (st.device.model || st.device.deviceName)) ? (st.device.model || st.device.deviceName) : (st.message || ""));
+      if (!st.cloud) {
+        // الجسر لا يرفع للنظام بنفسه → الإشعارات على الموبايل لن تصل إلا والصفحة مفتوحة على الكمبيوتر
+        var why = st.bridge_version
+          ? ("الرفع المباشر غير مفعّل: " + (st.cloud_msg || "السبب غير معروف"))
+          : "نسخة الجسر قديمة (لا ترفع للنظام) — شغّل install_autostart.bat من مجلد bridge الجديد";
+        var el2 = document.getElementById("bridge-status");
+        if (el2) el2.insertAdjacentHTML("beforeend", '<div class="badge err" style="margin-top:6px;white-space:normal">⚠ الإشعارات لن تصل للموبايل إلا والصفحة مفتوحة هنا — ' + esc(why) + '</div>');
+      }
       if (st.cloud) {
         // الجسر يرفع البصمات للنظام مباشرة — الصفحة تكتفي بإعادة القراءة
         if (!st.cloud_ok) setBridgeStatus(false, "الجسر لا يستطيع الرفع للنظام: " + (st.cloud_msg || ""));
