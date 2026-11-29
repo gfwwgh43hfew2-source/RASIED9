@@ -312,6 +312,7 @@ def flush_cloud() -> None:
     with events_lock:
         pending = list(dirty.values())
     if not pending:
+        cloud.check()
         return
     done = cloud.sync(pending)
     with events_lock:
@@ -471,6 +472,8 @@ def main():
     cloud = CloudSync(log=log)
     if cloud.enabled:
         log("الرفع المباشر للنظام: مفعّل — أي بصمة تظهر في النظام تلقائياً")
+        cloud.check(force=True)
+        log("حالة الاتصال بالنظام: " + cloud.msg)
     else:
         log("الرفع المباشر للنظام: غير مفعّل — السبب: " + cloud.msg)
 

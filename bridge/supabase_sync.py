@@ -216,6 +216,26 @@ class CloudSync:
             ot = co - ot_start
         return status, late, ot
 
+    # ───────────── فحص الاتصال ─────────────
+    def check(self, force=False):
+        """يختبر الدخول للنظام دون انتظار وصول بصمة، ليظهر الاتصال في صفحة الحضور فوراً."""
+        if not self.enabled:
+            return
+        now = time.time()
+        if not force and self.ok and now - getattr(self, "_checked_at", 0) < 120:
+            return
+        if not force and not self.ok and now - getattr(self, "_checked_at", 0) < 30:
+            return
+        self._checked_at = now
+        try:
+            self._get_company()
+            self.ok = True
+            self.msg = "متصل بالنظام السحابي"
+        except Exception as e:
+            self.ok = False
+            self.msg = str(e)
+            self.log(f"تعذر الاتصال بالنظام (سيُعاد المحاولة): {e}")
+
     # ───────────── المزامنة ─────────────
     def sync(self, events):
         """يرفع قائمة أحداث. يرجع مجموعة المفاتيح التي تمت معالجتها (لا تحتاج إعادة)."""
