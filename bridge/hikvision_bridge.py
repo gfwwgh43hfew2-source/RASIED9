@@ -30,7 +30,7 @@ import sys
 import threading
 import time
 from datetime import datetime, timedelta
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -413,7 +413,21 @@ def poll_loop():
                 last_err = str(e)
 
 
+class QuietServer(ThreadingHTTPServer):
+    # كل طلب في خيط مستقل: اتصال خامل من المتصفح لا يعطّل باقي الطلبات
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # المتصفح يقطع الاتصال أحياناً (مهلة/تحديث الصفحة) — لا نملأ اللوج بتتبّع الأخطاء
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (ConnectionError, TimeoutError, OSError)):
+            return
+        super().handle_error(request, client_address)
+
+
 class Handler(BaseHTTPRequestHandler):
+    timeout = 10   # اتصال لا يرسل طلباً خلال 10 ثوانٍ يُغلق
+
     def log_message(self, fmt, *args):
         # تهدئة اللوج
         pass
@@ -504,7 +518,7 @@ def main():
         log("الرفع المباشر للنظام: غير مفعّل — السبب: " + cloud.msg)
 
     try:
-        server = HTTPServer((HTTP_HOST, HTTP_PORT), Handler)
+        server = QuietServer((HTTP_HOST, HTTP_PORT), Handler)
     except OSError as e:
         log(f"المنفذ {HTTP_PORT} مشغول — يبدو أن الجسر يعمل بالفعل. إنهاء هذه النسخة. ({e})")
         sys.exit(3)
