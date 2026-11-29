@@ -1222,7 +1222,7 @@
     // الهيكل العظمي يبقى حتى تكتب الصفحة محتواها؛ ثم يظهر المحتوى بتلاشٍ هادئ
     pageEl.classList.add("anim-stagger");
     // مركز التنبيهات (جرس + إشعارات الجهاز) — يُحمَّل مرة واحدة لحساب الشركة
-    if (!ctx.isAdmin && !ctx.pending && !window.__alertsBoot) {
+    if (!ctx.pending && !window.__alertsBoot) {
       window.__alertsBoot = true;
       need("js/alerts.js", "Alerts").then(function () { Alerts.init(ctx); }).catch(function () {});
     }
