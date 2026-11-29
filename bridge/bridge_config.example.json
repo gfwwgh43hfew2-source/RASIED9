@@ -1,6 +1,9 @@
 {
   "email": "bridge@your-company.com",
   "password": "كلمة-مرور-حساب-الجسر",
+  "device_ip": "192.168.1.46",
+  "device_user": "admin",
+  "device_pass": "اكتب-هنا-كلمة-مرور-جهاز-البصمة",
   "work_start": "08:00",
   "grace_min": 15,
   "work_end": "17:00",

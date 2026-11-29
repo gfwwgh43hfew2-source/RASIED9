@@ -2,6 +2,15 @@
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
+$cfg = Join-Path $here 'bridge_config.json'
+if (-not (Test-Path $cfg)) {
+  Copy-Item (Join-Path $here 'bridge_config.example.json') $cfg
+  Write-Host 'bridge_config.json was missing. A copy of the example was created and opened in Notepad.'
+  Write-Host 'Fill in the real values, save, then run install_autostart.bat again.'
+  Start-Process notepad $cfg
+  exit 1
+}
+
 $py = (Get-Command python -ErrorAction SilentlyContinue).Source
 if (-not $py) { Write-Host 'Python was not found. Install Python 3 and tick "Add python.exe to PATH", then run this again.'; exit 1 }
 $exeDir = (& $py -c "import sys,os;print(os.path.dirname(sys.executable))").Trim()

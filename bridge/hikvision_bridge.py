@@ -51,16 +51,18 @@ except ImportError:
 # ═══════════════════════════════════════════════════════════
 #                    إعدادات الجهاز — عدّلها
 # ═══════════════════════════════════════════════════════════
-DEVICE_IP = os.environ.get("HIK_IP", "192.168.0.64")   # IP جهاز البصمة
-DEVICE_USER = os.environ.get("HIK_USER", "admin")
-DEVICE_PASS = os.environ.get("HIK_PASS", "123456asdA")  # باسورد الجهاز
+# تُقرأ إعدادات الجهاز من bridge_config.json (device_ip / device_user / device_pass) فلا حاجة لتعديل هذا الملف
+# لكل موقع. الأولوية: متغيّر البيئة ← bridge_config.json ← القيمة الافتراضية القديمة (للتوافق مع التركيب الحالي).
+from supabase_sync import CloudSync, _read_json
+_DCFG, _ = _read_json(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridge_config.json"))
+DEVICE_IP = os.environ.get("HIK_IP") or _DCFG.get("device_ip") or "192.168.0.64"   # IP جهاز البصمة
+DEVICE_USER = os.environ.get("HIK_USER") or _DCFG.get("device_user") or "admin"
+DEVICE_PASS = os.environ.get("HIK_PASS") or _DCFG.get("device_pass") or "123456asdA"  # باسورد الجهاز
 POLL_SECONDS = int(os.environ.get("HIK_POLL", "5"))    # كل كام ثانية نسحب
 LOOKBACK_HOURS = int(os.environ.get("HIK_LOOKBACK", "24"))  # نسحب آخر كام ساعة عند البدء
 HTTP_HOST = "127.0.0.1"
 HTTP_PORT = 8765
 # ═══════════════════════════════════════════════════════════
-
-from supabase_sync import CloudSync
 
 BASE = f"http://{DEVICE_IP}"
 AUTH = HTTPDigestAuth(DEVICE_USER, DEVICE_PASS)
