@@ -5,7 +5,7 @@
   var staff = [];
 
   var GROUPS = [
-    ["المشاريع", [["projects", "المشاريع"], ["project-issues", "صرف خامات للمشاريع"], ["project-extracts", "المستخلصات"]]],
+    ["المشاريع", [["projects", "المشاريع"], ["project-boq", "المقايسة والمقاسات"], ["project-issues", "صرف خامات للمشاريع"], ["project-extracts", "المستخلصات"]]],
     ["المبيعات", [["sales", "فواتير البيع"], ["returns", "مردودات البيع"], ["customers", "العملاء"], ["quotes", "عروض الأسعار"], ["aging", "أعمار الديون والتحصيل"], ["price-lists", "قوائم الأسعار"], ["installments", "أقساط العملاء"], ["field-reports", "تقارير الزيارات والمكالمات"], ["sales-sheet", "كشف المبيعات"]]],
     ["المشتريات", [["purchases", "فواتير الشراء"], ["purchase-returns", "مردودات الشراء"], ["suppliers", "الموردين"]]],
     ["المخزون", [["products", "الأصناف"], ["warehouses", "المخازن"], ["stocktake", "الجرد"], ["transfers", "تحويلات المخازن"]]],

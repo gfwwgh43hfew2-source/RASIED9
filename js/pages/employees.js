@@ -26,7 +26,7 @@
 
     document.getElementById("list").innerHTML = html`
       <table>
-        <thead><tr><th>الاسم</th><th>المسمى</th><th>الهاتف</th><th>رقم البصمة</th><th>الراتب</th><th>التعيين</th><th>الحالة</th><th></th></tr></thead>
+        <thead><tr><th>الاسم</th><th>المسمى</th><th>الهاتف</th><th>رقم البصمة</th><th>الأجر</th><th>التحميل</th><th>التعيين</th><th>الحالة</th><th></th></tr></thead>
         <tbody>
           ${employees.map(function (e) {
             return html`<tr>
@@ -34,7 +34,8 @@
               <td>${e.job_title || "—"}</td>
               <td dir="ltr">${e.phone || "—"}</td>
               <td dir="ltr">${e.fp_id || e.fingerprint_id || "—"}</td>
-              <td>${money(e.salary)}</td>
+              <td>${money(e.salary)}${e.pay_type === "daily" ? " <span class=\"muted\">/يوم</span>" : ""}</td>
+              <td>${({ direct: "مصنعيات", workshop: "تشغيل ورشة", admin: "إداري" })[e.cost_type || "direct"]}</td>
               <td dir="ltr">${e.hire_date || "—"}</td>
               <td><span class="badge ${e.status === "active" ? "ok" : "warn"}">${e.status === "active" ? "نشط" : "موقوف"}</span></td>
               <td>
@@ -42,14 +43,14 @@
                 <button class="small danger" data-act="del" data-id="${e.id}">حذف</button>
               </td>
             </tr>`;
-          }).join("") || html`<tr><td colspan="7" class="empty">لا يوجد موظفين</td></tr>`}
+          }).join("") || html`<tr><td colspan="9" class="empty">لا يوجد موظفين</td></tr>`}
         </tbody>
       </table>`;
   }
 
   function openForm(emp) {
     var isNew = !emp;
-    emp = emp || { name: "", job_title: "", phone: "", salary: 0, hire_date: new Date().toISOString().slice(0,10), status: "active", fp_id: "" };
+    emp = emp || { name: "", job_title: "", phone: "", salary: 0, hire_date: new Date().toISOString().slice(0,10), status: "active", fp_id: "", cost_type: "direct", pay_type: "monthly" };
     var ov = document.createElement("div");
     ov.className = "modal-overlay";
     ov.innerHTML = html`<div class="modal card">
@@ -60,7 +61,18 @@
           <div class="field"><label>المسمى الوظيفي</label><input id="job" value="${emp.job_title || ""}"></div>
           <div class="field"><label>الهاتف</label><input id="phone" dir="ltr" value="${emp.phone || ""}"></div>
           <div class="field"><label>رقم البصمة (على الجهاز)</label><input id="fp" dir="ltr" value="${emp.fp_id || emp.fingerprint_id || ""}" placeholder="Employee No في Hikvision"></div>
-          <div class="field"><label>الراتب الأساسي</label><input id="salary" type="number" step="0.01" value="${emp.salary || 0}"></div>
+          <div class="field"><label>نظام الأجر</label>
+            <select id="paytype">
+              <option value="monthly" ${(emp.pay_type || "monthly") === "monthly" ? "selected" : ""}>شهري</option>
+              <option value="daily" ${emp.pay_type === "daily" ? "selected" : ""}>باليومية</option>
+            </select></div>
+          <div class="field"><label>الراتب الشهري / قيمة اليومية</label><input id="salary" type="number" step="0.01" value="${emp.salary || 0}"></div>
+          <div class="field"><label>يُحمَّل على (حساب المرتب)</label>
+            <select id="costtype">
+              <option value="direct" ${(emp.cost_type || "direct") === "direct" ? "selected" : ""}>تكلفة مصنعيات — أجور إنتاج مباشرة (5140)</option>
+              <option value="workshop" ${emp.cost_type === "workshop" ? "selected" : ""}>مصروفات تشغيل الورشة (5200)</option>
+              <option value="admin" ${emp.cost_type === "admin" ? "selected" : ""}>رواتب إدارية (5310)</option>
+            </select></div>
           <div class="field"><label>تاريخ التعيين</label><input id="hire" type="date" value="${emp.hire_date || ""}"></div>
           <div class="field"><label>الحالة</label>
             <select id="status">
@@ -86,6 +98,8 @@
         phone: document.getElementById("phone").value.trim(),
         fp_id: document.getElementById("fp").value.trim(),
         salary: Number(document.getElementById("salary").value) || 0,
+        pay_type: document.getElementById("paytype").value,
+        cost_type: document.getElementById("costtype").value,
         hire_date: document.getElementById("hire").value,
         status: document.getElementById("status").value,
       };

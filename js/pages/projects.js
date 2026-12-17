@@ -91,6 +91,7 @@
         '<td>' + money(cost) + '</td>' +
         '<td>' + money(ext) + '</td>' +
         '<td><div class="actions-cell">' +
+          '<a class="small button" href="project-boq.html?project=' + encodeURIComponent(p.id) + '" style="text-decoration:none;padding:4px 10px;border:1px solid var(--border,#ccc);border-radius:8px;font-size:12px">المقايسة</a> ' +
           '<button class="small" data-id="' + esc(p.id) + '" data-act="edit">تعديل</button> ' +
           '<button class="small danger" data-id="' + esc(p.id) + '" data-act="del">حذف</button>' +
         '</div></td></tr>';
